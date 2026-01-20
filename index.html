@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的个人空间</title>
+    <style>
+        :root {
+            --bg-color: #f4f4f5;
+            --card-bg: #ffffff;
+            --primary-color: #3b82f6;
+            --text-main: #1f2937;
+            --text-sec: #6b7280;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* 布局容器 */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 头部与导航 */
+        header {
+            text-align: center;
+            padding: 40px 0;
+        }
+        
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: #ddd;
+            margin-bottom: 15px;
+            object-fit: cover;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-sec);
+            cursor: pointer;
+            padding: 8px 16px;
+            transition: color 0.3s;
+        }
+
+        .tab-btn.active {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+            margin-bottom: -12px; /* 修正边框位置 */
+        }
+
+        /* 内容区域 */
+        .section {
+            display: none; /* 默认隐藏所有部分 */
+            animation: fadeIn 0.5s;
+        }
+        
+        .section.active {
+            display: block; /* 激活时显示 */
+        }
+
+        /* 1. 导航页样式 */
+        .grid-nav {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .nav-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--text-main);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .nav-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* 2. 博客列表样式 */
+        .post-card {
+            background: var(--card-bg);
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .post-title { margin-top: 0; font-size: 1.25rem; }
+        .post-date { font-size: 0.85rem; color: var(--text-sec); }
+
+        /* 3. OTA 说明样式 */
+        .ota-box {
+            background: #e0f2fe;
+            border: 1px solid #bae6fd;
+            padding: 20px;
+            border-radius: 8px;
+            color: #0369a1;
+            font-family: monospace;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <img src="https://github.com/github.png" alt="Avatar" class="avatar">
+        <h1>User Name</h1>
+        <p style="color: var(--text-sec);">Developer / Creator / Dreamer</p>
+    </header>
+
+    <nav class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('nav')">导航</button>
+        <button class="tab-btn" onclick="switchTab('blog')">博客</button>
+        <button class="tab-btn" onclick="switchTab('ota')">软件 OTA</button>
+    </nav>
+
+    <div id="nav-section" class="section active">
+        <div class="grid-nav">
+            <a href="https://github.com" target="_blank" class="nav-card">
+                <h3>GitHub</h3>
+                <p>代码仓库</p>
+            </a>
+            <a href="https://google.com" target="_blank" class="nav-card">
+                <h3>Google</h3>
+                <p>搜索引擎</p>
+            </a>
+            <a href="https://chatgpt.com" target="_blank" class="nav-card">
+                <h3>ChatGPT</h3>
+                <p>AI 助手</p>
+            </a>
+            </div>
+    </div>
+
+    <div id="blog-section" class="section">
+        <div id="blog-list"></div>
+    </div>
+
+    <div id="ota-section" class="section">
+        <h2>OTA 升级中心</h2>
+        <p>这是我的个人程序自动升级接口。客户端程序会检查以下路径：</p>
+        
+        <div class="ota-box">
+            GET /ota/version.json
+        </div>
+
+        <h3>当前发布的版本：</h3>
+        <ul id="ota-list">
+            <li>正在检查版本...</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    // --- 配置区域 ---
+    
+    // 1. 博客数据配置 (新增文章直接在这里添加)
+    const blogPosts = [
+        {
+            title: "我的第一篇博客：Hello World",
+            date: "2023-10-27",
+            content: "这是在 GitHub Pages 上搭建的纯静态博客。不需要数据库，速度飞快！"
+        },
+        {
+            title: "关于 OTA 目录的实现思路",
+            date: "2023-10-28",
+            content: "通过在仓库建立 ota 文件夹，并存放 version.json，程序即可实现自动轮询更新。"
+        }
+    ];
+
+    // 2. OTA 模拟配置 (指向你真实的 GitHub 路径)
+    // 替换 'yourname' 和 'repo'
+    const otaBaseUrl = "https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO/main/ota/";
+
+    // --- 逻辑区域 ---
+
+    // 切换标签页函数
+    function switchTab(tabName) {
+        // 隐藏所有 section
+        document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+        // 显示目标 section
+        document.getElementById(tabName + '-section').classList.add('active');
+        
+        // 按钮高亮
+        // 这里的逻辑稍微简化，通过遍历找到对应的按钮
+        const btns = document.querySelectorAll('.tab-btn');
+        if(tabName === 'nav') btns[0].classList.add('active');
+        if(tabName === 'blog') btns[1].classList.add('active');
+        if(tabName === 'ota') btns[2].classList.add('active');
+    }
+
+    // 渲染博客列表
+    function renderBlog() {
+        const container = document.getElementById('blog-list');
+        let html = '';
+        blogPosts.forEach(post => {
+            html += `
+                <div class="post-card">
+                    <h3 class="post-title">${post.title}</h3>
+                    <div class="post-date">${post.date}</div>
+                    <p>${post.content}</p>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    // 模拟检查 OTA 版本 (因为跨域问题，这里仅做演示，实际部署后可请求同源文件)
+    // 实际使用时，请在 ota 目录下创建 version.json
+    function checkOta() {
+        const list = document.getElementById('ota-list');
+        // 这里只是静态展示，实际可以 fetch('./ota/version.json')
+        list.innerHTML = `
+            <li><strong>最新版本:</strong> v1.0.2</li>
+            <li><strong>更新日志:</strong> 修复了一些已知的 Bug。</li>
+            <li><a href="./ota/app-v1.0.2.zip">点击下载固件</a></li>
+        `;
+    }
+
+    // 初始化
+    renderBlog();
+    checkOta();
+
+</script>
+
+</body>
+</html>
